@@ -8,7 +8,7 @@ html{scroll-behavior:smooth}body{background:var(--ink);color:var(--cream);font-f
 ::selection{background:var(--gold);color:#000}
 body:before{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.07;background-image:radial-gradient(#fff 0.6px,transparent 0.7px);background-size:4px 4px;mix-blend-mode:overlay}
 #loader{position:fixed;inset:0;z-index:100;background:#030202;display:grid;place-items:center;transition:opacity .8s,visibility .8s}
-#loader.done{opacity:0;visibility:hidden}
+#loader.done{opacity:0;visibility:hidden;display:none}
 #loader b{font-family:Didot,"Playfair Display",Georgia,serif;font-size:clamp(42px,13vw,120px);letter-spacing:.18em;color:var(--gold);animation:pulse 1.2s ease-in-out infinite alternate}
 @keyframes pulse{to{opacity:.35;letter-spacing:.28em}}
 #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),#fff2c9);z-index:90;box-shadow:0 0 18px var(--gold)}
@@ -80,7 +80,7 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,5vw,64px);displa
 @media(max-width:560px){.frame img{min-height:460px}.product img{height:190px}.meta{display:none}}
 
 .trybtn{border:1px solid var(--gold);background:var(--gold);color:#090604;border-radius:99px;padding:9px 13px;font-size:10px;font-weight:900;letter-spacing:.14em;cursor:pointer}
-#tryon{position:fixed;inset:0;z-index:97;background:#030202f5;display:none;flex-direction:column;backdrop-filter:blur(14px)}
+#tryon{position:fixed;inset:0;z-index:110;background:#030202f5;display:none;flex-direction:column;backdrop-filter:blur(14px)}
 #tryon.open{display:flex}
 #tryon .top{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,40px)}
 #tryon h3{font-family:Didot,Georgia,serif;font-weight:400;font-size:clamp(28px,7vw,52px);color:var(--gold2)}
@@ -93,6 +93,21 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,5vw,64px);displa
 .tryrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tryrow input[type=range]{flex:1;accent-color:var(--gold)}
 .hint{color:var(--mut);font-size:11px;letter-spacing:.24em;text-align:center}
+
+/* FUTURE LUXURY MOVING AVATAR */
+#tryon{background:radial-gradient(ellipse at 50% 85%,#3a2a0e,#030202 62%)}
+#tryon .stage{background:linear-gradient(#0000 55%,#d9a94f18),repeating-linear-gradient(90deg,#d9a94f14 0 1px,transparent 1px 90px);perspective:1100px}
+#tryon .stage:after{content:"";position:absolute;inset:-40% -20%;background:linear-gradient(105deg,transparent 42%,#ffe9b833 50%,transparent 58%);animation:sweep 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes sweep{0%{transform:translateX(-55%)}55%,100%{transform:translateX(55%)}}
+#tryimg{border-radius:26px;border-color:#d9a94f88;box-shadow:0 50px 110px #000,0 0 70px #d9a94f33}
+.ring{position:absolute;bottom:5%;width:min(78vw,430px);aspect-ratio:3.4;border:2px solid #d9a94f99;border-radius:50%;transform:rotateX(72deg);animation:ringpulse 2s ease-in-out infinite;pointer-events:none}
+.ring.r2{width:min(62vw,340px);bottom:7.5%;animation-delay:.5s;opacity:.6}
+@keyframes ringpulse{50%{box-shadow:0 0 45px #d9a94faa;opacity:.55}}
+.motionbtns{display:flex;gap:8px;justify-content:center}
+.motionbtns button{border:1px solid var(--gold);background:#171208;color:var(--gold2);border-radius:99px;padding:10px 18px;letter-spacing:.16em;font-weight:800;cursor:pointer}
+.motionbtns button.sel{background:var(--gold);color:#000}
+#tryon.open .stage{animation:stagein .7s cubic-bezier(.2,.9,.25,1)}
+@keyframes stagein{from{opacity:0;transform:scale(1.06)}}
 </style></head><body>
 <div id="loader"><b>STOREX</b></div><div id="progress"></div>
 <nav><a class="logo" href="#top">STORE<span>X</span></a>
@@ -153,8 +168,8 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,5vw,64px);displa
 
 <div id="tryon"><div class="top"><div><small class="kicker" id="trykick">TRY ON</small><h3 id="tryname"></h3></div>
 <button class="cartbtn" onclick="closeTry()">✕ CLOSE</button></div>
-<div class="stage" id="trystage"><img id="tryimg" alt="Model wearing item"></div>
-<div class="hint">DRAG TO ROTATE · SLIDE TO ZOOM</div>
+<div class="stage" id="trystage"><div class="ring"></div><div class="ring r2"></div><img id="tryimg" alt="Model wearing item"></div>
+<div class="motionbtns"><button id="mWalk" class="sel" onclick="setMotion(\'walk\',this)">🚶 WALK</button><button onclick="setMotion(\'turn\',this)">🔄 TURN</button><button onclick="setMotion(\'pose\',this)">✨ POSE</button></div><div class="hint">DRAG TO ROTATE · SLIDE TO ZOOM</div>
 <div class="panel"><div class="sizes" id="trysizes"></div>
 <div class="tryrow"><span>🔍</span><input type="range" id="tryzoom" min="80" max="220" value="100">
 <b id="tryprice" style="color:var(--gold2);font-size:22px"></b>
@@ -230,4 +245,13 @@ el.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg) 
 el.addEventListener('pointerleave',()=>el.style.transform='')});
 addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('done'),450));
 setTimeout(()=>document.getElementById('loader').classList.add('done'),1800);
+
+let motionMode='walk',motionT=0;
+function setMotion(m,el){motionMode=m;document.querySelectorAll('.motionbtns button').forEach(b=>b.classList.remove('sel'));el.classList.add('sel')}
+(function loop(ts){requestAnimationFrame(loop);const o=document.getElementById('tryon');if(!o||!o.classList.contains('open'))return;motionT=ts/1000;const z=document.getElementById('tryzoom').value/100;let x=0,y=0,r=tryRot,sc=z;
+if(motionMode==='walk'){y=Math.abs(Math.sin(motionT*5.2))*-14;x=Math.sin(motionT*2.6)*16;r+=Math.sin(motionT*2.6)*13;sc=z*(1+Math.sin(motionT*1.3)*.035)}
+else if(motionMode==='turn'){r+=Math.sin(motionT*1.7)*34;y=Math.sin(motionT*3.4)*6}
+else{y=Math.sin(motionT*1.6)*8;sc=z*(1+Math.sin(motionT*1.6)*.02);r+=Math.sin(motionT*.8)*6}
+document.getElementById('tryimg').style.transform=`perspective(1100px) translate(${x}px,${y}px) rotateY(${r}deg) scale(${sc})`})(0);
+const q=new URLSearchParams(location.search).get('try');if(q&&TRYON[q])setTimeout(()=>tryOn(q),600);
 </script></body></html>
