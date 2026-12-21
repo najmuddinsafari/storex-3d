@@ -96,6 +96,21 @@ footer small{display:block;color:#8a8174;margin-top:5px;text-transform:none;lett
  nav.cats{justify-content:flex-start}
  footer{grid-template-columns:1fr 1fr}
 }
+
+/* Luxury AI Avatars hero (ChatGPT scene, STOREX models) */
+.lux{position:relative;background:#080811;color:#fff;overflow:hidden}
+#luxScene{height:min(78svh,720px);min-height:520px;cursor:grab;touch-action:pan-y}
+#luxScene:active{cursor:grabbing}
+#luxScene canvas{width:100%;height:100%;display:block}
+.lux .logo{position:absolute;top:30px;left:0;width:100%;text-align:center;color:#e8c879;font-family:Didot,Georgia,serif;font-size:clamp(20px,4.5vw,30px);letter-spacing:.42em;text-indent:.42em;z-index:2;pointer-events:none;text-shadow:0 4px 24px #000}
+.lux .info{position:absolute;bottom:34px;left:0;width:100%;text-align:center;z-index:2;pointer-events:none;padding:0 16px}
+.lux .info h2{font-family:Didot,Georgia,serif;font-weight:500;font-size:clamp(22px,5vw,34px);letter-spacing:.06em;text-shadow:0 4px 24px #000}
+.lux .info p{color:#c5b88f;letter-spacing:.32em;text-transform:uppercase;font-size:10px;margin-top:9px}
+.lux .luxbtns{margin-top:18px;display:flex;gap:10px;justify-content:center;pointer-events:auto}
+.lux .luxbtns button{background:#e8c879;color:#141210;border:0;border-radius:999px;padding:13px 24px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;box-shadow:0 12px 30px #0008}
+.lux .luxbtns button.ghost{background:#ffffff14;color:#fff;border:1px solid #e8c87988;backdrop-filter:blur(6px)}
+.lux .luxhint{position:absolute;top:78px;left:50%;transform:translateX(-50%);color:#ffffffb8;font-size:10px;letter-spacing:.28em;text-transform:uppercase;z-index:2;pointer-events:none}
+@media(max-width:640px){#luxScene{height:72svh;min-height:500px}.lux .logo{top:22px}}
 </style></head><body>
 <div class="topbar"><span>Free shipping over <b>100€</b></span><span>|</span><span>Free returns</span><span>·</span><span>STOREX Luxury Fashion</span></div>
 <header>
@@ -104,6 +119,14 @@ footer small{display:block;color:#8a8174;margin-top:5px;text-transform:none;lett
  <div class="hicons"><button onclick="showFav()" aria-label="Favorites">♡</button><button aria-label="Account">♙</button><button aria-label="Cart">👜<span class="badge" id="cartN">0</span></button></div>
 </header>
 <nav class="cats" id="topCats"></nav>
+<section class="lux" id="luxuryAvatars" aria-label="Luxury AI Avatars">
+ <div class="logo">LUXURY AVATARS</div>
+ <div class="luxhint">↔ Drag · 360°</div>
+ <div id="luxScene"></div>
+ <div class="info"><h2>Meet Your Digital Humans</h2><p>Next Generation 3D Experience</p>
+  <div class="luxbtns"><button onclick="setCat('women');document.querySelector('.layout').scrollIntoView({behavior:'smooth'})">Shop Women</button><button class="ghost" onclick="setCat('men');document.querySelector('.layout').scrollIntoView({behavior:'smooth'})">Shop Men</button></div>
+ </div>
+</section>
 <main class="layout">
  <aside id="side"></aside>
  <section class="stage" id="stage">
@@ -41268,6 +41291,86 @@ const clock=new Clock();
  paintDeg();
  renderer.render(scene,camera);
 })();
+
+/* ===== Luxury AI Avatars hero: man + woman side by side (ChatGPT scene) =====
+   Same inlined Three.js/GLTFLoader, existing assets-glb/man.glb + woman.glb,
+   gold + blue professional lighting, float/sway, drag rotates the pair. */
+{
+ const box=document.getElementById('luxScene');
+ const r2=new globalThis.__WebGLRenderer({antialias:true});
+ r2.setPixelRatio(Math.min(devicePixelRatio,1.6));
+ r2.shadowMap.enabled=true; r2.shadowMap.type=PCFSoftShadowMap;
+ r2.outputColorSpace=SRGBColorSpace; r2.toneMapping=ACESFilmicToneMapping; r2.toneMappingExposure=1.3;
+ box.appendChild(r2.domElement);
+ const sc2=new Scene(); sc2.background=new Color(0x080811);
+ sc2.fog=new Fog(0x080811,9,18);
+ const cam2=new PerspectiveCamera(35,1,.1,100); cam2.position.set(0,1.9,7.4); cam2.lookAt(0,1.55,0);
+ sc2.add(new AmbientLight(0xffffff,1.5));
+ const gold=new PointLight(0xffd58a,80,20); gold.position.set(0,4,4); sc2.add(gold);
+ const blue=new PointLight(0x7777ff,40,20); blue.position.set(-4,2,-2); sc2.add(blue);
+ const rim2=new DirectionalLight(0xffe2b0,1.4); rim2.position.set(3,4,-3); sc2.add(rim2);
+ const duo=new Group(); sc2.add(duo);
+ const floor2=add(sc2,new CircleGeometry(3.6,56),mat(0x11101c,.55,.25),0,0,0);
+ floor2.rotation.x=-Math.PI/2; floor2.castShadow=false;
+ for(const [rx,c] of [[1.75,0xe8c879],[2.35,0x5555aa]]){
+   const ring2=add(sc2,new TorusGeometry(rx,.016,10,90),mat(c,.3,.8),0,.015,0);
+   ring2.rotation.x=Math.PI/2; ring2.castShadow=false;
+ }
+ // gold particle dust
+ {
+   const n=260,pos=new Float32Array(n*3);
+   for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*8;pos[i*3+1]=Math.random()*4.2;pos[i*3+2]=(Math.random()-.5)*4-0.5}
+   const g=new BufferGeometry(); g.setAttribute('position',new BufferAttribute(pos,3));
+   const pts=new Points(g,new PointsMaterial({color:0xe8c879,size:.022,transparent:true,opacity:.75}));
+   pts.name='dust'; sc2.add(pts);
+ }
+ const pair=[];
+ function loadAvatar(url,x){
+   const place=gltf=>{
+     const av=gltf.scene.clone(true);
+     const b=new Box3().setFromObject(av),size=b.getSize(new Vector3()),ctr=b.getCenter(new Vector3());
+     const k=3.25/size.y; av.scale.setScalar(k);
+     av.position.set(x-ctr.x*k,-b.min.y*k,-ctr.z*k);
+     av.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+     av.userData={x,baseY:av.position.y,phase:x>0?1.4:0};
+     duo.add(av); pair.push(av);
+   };
+   if(cache[url])place(cache[url]);
+   else loader.load(url,g=>{cache[url]=g;place(g)},undefined,e=>console.warn('luxury avatar',e));
+ }
+ loadAvatar('assets-glb/man.glb',-0.88);
+ loadAvatar('assets-glb/woman.glb',0.88);
+ let luxTarget=0,luxCur=0,luxVel=0,luxDrag=false,luxLast=0,luxVisible=true;
+ box.addEventListener('pointerdown',e=>{luxDrag=true;luxLast=e.clientX;luxVel=0;box.setPointerCapture(e.pointerId)});
+ box.addEventListener('pointermove',e=>{if(!luxDrag)return;const dx=e.clientX-luxLast;luxLast=e.clientX;luxVel=dx*.45;luxTarget+=dx*.45});
+ const luxEnd=()=>luxDrag=false;
+ box.addEventListener('pointerup',luxEnd); box.addEventListener('pointercancel',luxEnd);
+ function luxResize(){
+   const w=box.clientWidth,h=box.clientHeight; if(!w||!h)return;
+   r2.setSize(w,h); cam2.aspect=w/h;
+   cam2.position.z=cam2.aspect<.75?9.2:cam2.aspect<1.1?8.2:7.0;
+   cam2.updateProjectionMatrix();
+ }
+ new ResizeObserver(luxResize).observe(box); luxResize();
+ new IntersectionObserver(en=>{luxVisible=en[0].isIntersecting}).observe(box);
+ const clock2=new Clock();
+ (function luxLoop(){
+   requestAnimationFrame(luxLoop);
+   if(!luxVisible)return;
+   const t=clock2.getElapsedTime();
+   if(!luxDrag&&Math.abs(luxVel)>.02){luxTarget+=luxVel;luxVel*=.94}
+   luxCur+=(luxTarget-luxCur)*.12;
+   duo.rotation.y=luxCur*Math.PI/180+Math.sin(t*.4)*.05;
+   for(const av of pair){
+     av.position.y=av.userData.baseY+Math.sin(t*1.2+av.userData.phase)*.025;
+     av.rotation.y=Math.sin(t*.4+av.userData.phase)*.08;
+   }
+   const dust=sc2.getObjectByName('dust'); if(dust)dust.rotation.y=t*.03;
+   gold.intensity=80+Math.sin(t*1.6)*10;
+   r2.render(sc2,cam2);
+ })();
+ window.StorexLuxury={getAngle:()=>((luxCur%360)+360)%360,count:()=>pair.length};
+}
 window.Storex3D={
  setGender(g){gender3=g;wornAcc=false;currentKey='';loadModel('base')},
  wear(p){
