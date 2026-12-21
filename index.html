@@ -142,7 +142,7 @@ h1{letter-spacing:-.01em}
   <button class="arrow" id="next" onclick="rotatePieces(1)">›</button>
  </div>
  <div class="now">
-  <div class="cat" id="nowcat">Outerwear / Noir</div>
+  <div class="cat" id="nowcat">SUITS / Noir</div>
   <h2 id="nowname">The tailored suit</h2>
   <div class="price" id="nowprice">$189 · −30% today</div>
   <div class="actions">
@@ -207,8 +207,12 @@ function render(){
  document.querySelectorAll('.piece').forEach(el=>attachDrag(el));
  updateBar();
 }
-function setGender(g){gen=g;cat='ALL';offset=0;worn={};curAv=null;
- $('bman').classList.toggle('sel',g==='man');$('bwoman').classList.toggle('sel',g==='woman');render()}
+function setNow(p){$('nowcat').textContent=p.cat+' / '+p.sub;
+ $('nowname').textContent=p.name;
+ $('nowprice').textContent='$'+p.price+' · −30% today'}
+function setGender(g){gen=g;cat='ALL';offset=0;worn={};curAv=null;$('toast').classList.remove('show');
+ $('bman').classList.toggle('sel',g==='man');$('bwoman').classList.toggle('sel',g==='woman');
+ setNow(DATA[gen].pieces[0]);render()}
 function setCat(c){cat=c;offset=0;render()}
 function rotatePieces(d){const n=DATA[gen].pieces.filter(p=>cat==='ALL'||p.cat===cat).length;
  offset=(offset+d+n)%n;render()}
@@ -236,16 +240,17 @@ function attachDrag(el){
 }
 function wear(p,el,instant){
  if(busy)return;
- if(worn[p.id]){delete worn[p.id];render();toast(p.name+' removed');return}
+ if(worn[p.id]){delete worn[p.id];
+  const left=Object.values(worn);
+  setNow(left.length?left[left.length-1]:DATA[gen].pieces[0]);
+  render();toast(p.name+' removed');return}
  busy=true;
  const done=()=>{
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   const av=$('avatar');av.classList.add('swap');
   curAv=p.av;setTimeout(()=>{av.src=AV[p.av];av.classList.remove('swap')},200);
   worn[p.id]=p;
-  $('nowcat').textContent=p.cat+' / '+p.sub;
-  $('nowname').textContent=p.name;
-  $('nowprice').textContent='$'+p.price+' · −30% today';
+  setNow(p);
   setTimeout(()=>{render();toast(p.name+' is on');busy=false},260);
  };
  if(instant||!el){done();return}
@@ -272,7 +277,7 @@ function updateBar(){
 function addLook(){const items=Object.values(worn);
  if(!items.length){toast('Drag a piece first');return}
  items.forEach(p=>cart.push(p));syncCart();toggleCart()}
-function resetLook(){worn={};curAv=null;render();toast('Wardrobe reset')}
+function resetLook(){worn={};curAv=null;setNow(DATA[gen].pieces[0]);render();toast('Wardrobe reset')}
 function syncCart(){$('count').textContent=cart.length;
  $('items').innerHTML=cart.length?cart.map(p=>`<div class="item"><span>${p.name}</span><b>$${p.price}</b></div>`).join(''):'<p style="color:#777">Your look is empty.</p>';
  $('total').textContent='$'+cart.reduce((a,p)=>a+p.price,0)}
