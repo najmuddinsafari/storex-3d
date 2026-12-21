@@ -41196,15 +41196,22 @@ renderPanel();renderRail();
 /* ---- model stage: real human GLB, drag turns the model itself ---- */
 const stageEl=$('#stage'),glBox=$('#gl');
 const renderer=new globalThis.__WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=PCFSoftShadowMap;
-renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
+renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 glBox.appendChild(renderer.domElement);
 const scene=new Scene();
-const camera=new PerspectiveCamera(30,1,.1,50);camera.position.set(0,1.75,6.4);camera.lookAt(0,1.45,0);
-scene.add(new HemisphereLight(0xfff6e8,0xc9b797,1.05));
-const key=new DirectionalLight(0xfff1dd,2.4);key.position.set(2.5,4.5,3.5);key.castShadow=true;
-key.shadow.mapSize.set(1024,1024);scene.add(key);
+const camera=new PerspectiveCamera(30,1,.1,50);camera.position.set(0,1.62,6.6);camera.lookAt(0,1.38,0);
+/* soft studio environment so skin, hair and cloth shade like a real photo */
+try{
+ const pm=new PMREMGenerator(renderer),env=new Scene();
+ env.background=new Color(0xe8ddca);
+ const panel=(c,i,x,y,z,w,h)=>{const m=new Mesh(new PlaneGeometry(w,h),new MeshBasicMaterial({color:new Color(c).multiplyScalar(i)}));m.position.set(x,y,z);m.lookAt(0,1.5,0);env.add(m)};
+ panel(0xffffff,5,3,5,3,5,3);panel(0xffe9c9,2.2,-4,2.5,2,4,3);panel(0xdfe8ff,1.4,-2,3,-4,5,3); scene.environment=pm.fromScene(env,.04).texture;
+}catch(e){}
+scene.add(new HemisphereLight(0xfff6e8,0xc9b797,.55));
+const key=new DirectionalLight(0xfff1dd,2.0);key.position.set(2.5,4.5,3.5);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);key.shadow.radius=4;key.shadow.bias=-0.0002;key.shadow.camera.left=-2;key.shadow.camera.right=2;key.shadow.camera.top=4;key.shadow.camera.bottom=-1;scene.add(key);
 const rim=new DirectionalLight(0xdfe8ff,.7);rim.position.set(-3,2.5,-2.5);scene.add(rim);
 const ground=new Mesh(new CircleGeometry(1.15,48),new ShadowMaterial({opacity:.22}));
 ground.rotation.x=-Math.PI/2;ground.position.y=0;ground.receiveShadow=true;scene.add(ground);
@@ -41225,14 +41232,14 @@ function loadModel(url){
     const m=gltf.scene;
     const box=new Box3().setFromObject(m),size=new Vector3(),ctr=new Vector3();
     box.getSize(size);box.getCenter(ctr);
-    const s=3.05/(size.y||1);m.scale.setScalar(s);
+    const s=2.82/(size.y||1);m.scale.setScalar(s);
     m.position.set(-ctr.x*s,-box.min.y*s,-ctr.z*s);
-    m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});
+    m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;const mt=o.material;if(mt){mt.envMapIntensity=.75;if(mt.normalScale)mt.normalScale.set(1.15,1.15);['map','normalMap','roughnessMap'].forEach(k=>{if(mt[k])mt[k].anisotropy=renderer.capabilities.getMaxAnisotropy()})}}});
     const wrap=new Group();wrap.add(m);cache[url]=wrap;place(wrap);
   },undefined,()=>toast('The model could not load — check your connection.'));
 }
-loadModel('assets-glb/woman-in-blazer-and-jeans.glb');
-['assets-glb/man.glb','assets-glb/woman-in-evening-gown.glb','assets-glb/man-in-bomber-jacket.glb'].forEach((u,i)=>setTimeout(()=>{if(!cache[u])loader.load(u,g=>{const m=g.scene;const box=new Box3().setFromObject(m),size=new Vector3(),ctr=new Vector3();box.getSize(size);box.getCenter(ctr);const s=3.05/(size.y||1);m.scale.setScalar(s);m.position.set(-ctr.x*s,-box.min.y*s,-ctr.z*s);m.traverse(o=>{if(o.isMesh)o.castShadow=true});const w=new Group();w.add(m);cache[u]=w})},2600+i*900));
+loadModel('assets-glb/woman.glb');
+['assets-glb/man.glb','assets-glb/woman-in-evening-gown.glb','assets-glb/man-in-bomber-jacket.glb'].forEach((u,i)=>setTimeout(()=>{if(!cache[u])loader.load(u,g=>{const m=g.scene;const box=new Box3().setFromObject(m),size=new Vector3(),ctr=new Vector3();box.getSize(size);box.getCenter(ctr);const s=2.82/(size.y||1);m.scale.setScalar(s);m.position.set(-ctr.x*s,-box.min.y*s,-ctr.z*s);m.traverse(o=>{if(o.isMesh){o.castShadow=true;if(o.material)o.material.envMapIntensity=.75}});const w=new Group();w.add(m);cache[u]=w})},2600+i*900));
 let angle=0,vel=0,dragging=false,lastX=0;
 stageEl.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;vel=0;stageEl.setPointerCapture(e.pointerId)});
 stageEl.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX;lastX=e.clientX;angle+=dx*0.011;vel=dx*0.011});
